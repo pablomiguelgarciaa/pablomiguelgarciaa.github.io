@@ -1,14 +1,184 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pablo Miguel García - Apps</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impostor - ¿Quién miente? | Pablo Miguel García</title>
+<meta name="description" content="Impostor - ¿Quién miente? Un juego de grupo para descubrir quién miente. Gratis, sin registro.">
+<style>
+  :root {
+    --bg:#0e0b1f; --bg2:#1b1340; --ink:#f4f0ff; --muted:#b4abd9;
+    --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.12);
+    --accent:#ff4d6d; --accent2:#8b6cff; --ok:#5eead4;
+  }
+  * { box-sizing:border-box; }
+  html { color-scheme:dark; }
+  body {
+    margin:0; color:var(--ink); background:var(--bg);
+    background-image:
+      radial-gradient(900px 500px at 15% -10%, rgba(139,108,255,.35), transparent 60%),
+      radial-gradient(700px 500px at 95% 10%, rgba(255,77,109,.22), transparent 60%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    background-attachment:fixed;
+    font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6; min-height:100vh;
+  }
+  a { color:inherit; }
+  .wrap { max-width:960px; margin:0 auto; padding:20px 20px 56px; }
+
+  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .brand { font-weight:800; letter-spacing:.04em; font-size:.95rem; color:var(--muted); }
+  .lang { font:inherit; font-size:.9rem; color:var(--ink); background:var(--card); border:1px solid var(--line);
+          border-radius:999px; padding:7px 14px; cursor:pointer; }
+  .lang:hover { border-color:var(--accent2); }
+  .lang:focus-visible, a:focus-visible { outline:2px solid var(--accent2); outline-offset:3px; border-radius:8px; }
+
+  /* HERO */
+  .hero { text-align:center; padding:48px 0 24px; }
+  .kicker { display:inline-block; font-size:.8rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+            color:var(--accent); border:1px solid rgba(255,77,109,.4); padding:5px 12px; border-radius:999px; margin-bottom:18px; }
+  h1 { margin:0; font-size:clamp(2.8rem, 11vw, 6rem); line-height:.95; font-weight:900; letter-spacing:-.02em;
+       background:linear-gradient(180deg,#fff 20%, #cbbfff 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { margin:14px 0 0; font-size:clamp(1.4rem, 5vw, 2.2rem); font-weight:800; color:var(--accent);
+         text-shadow:0 0 24px rgba(255,77,109,.45); }
+  .tag { margin:18px auto 0; max-width:34rem; color:var(--muted); font-size:1.08rem; }
+
+  /* AVATARS */
+  .crowd { display:flex; justify-content:center; gap:clamp(8px, 2.4vw, 22px); margin:56px 0 12px; flex-wrap:wrap; }
+  .p { position:relative; width:clamp(58px, 12vw, 92px); aspect-ratio:1; border-radius:32%;
+       background:linear-gradient(145deg, hsl(var(--h) 80% 66%), hsl(var(--h) 70% 44%));
+       box-shadow:0 10px 24px rgba(0,0,0,.35), inset 0 -6px 0 rgba(0,0,0,.14);
+       animation:bob 4s ease-in-out infinite; animation-delay:var(--d,0s); }
+  .p::before, .p::after { content:""; position:absolute; top:36%; width:13%; aspect-ratio:1; border-radius:50%; background:#1a1233; }
+  .p::before { left:30%; } .p::after { right:30%; }
+  .p i { position:absolute; left:50%; bottom:22%; width:26%; height:9%; transform:translateX(-50%);
+         border-bottom:3px solid #1a1233; border-radius:0 0 50% 50%; }
+  .imp { --h:350; animation:bob 4s ease-in-out infinite, glow 2.4s ease-in-out infinite; }
+  .imp::after { height:4px; aspect-ratio:auto; width:13%; border-radius:3px; top:40%; }   /* guiño */
+  .imp i { border-bottom:0; border-top:3px solid #1a1233; border-radius:50% 50% 0 0; bottom:24%; width:30%; transform:translateX(-50%) rotate(-6deg); }
+  .bubble { position:absolute; bottom:calc(100% + 14px); left:50%; transform:translateX(-50%); white-space:nowrap;
+            background:#fff; color:#1a1233; font-size:.82rem; font-weight:700; padding:7px 12px; border-radius:14px; }
+  .bubble::after { content:""; position:absolute; top:100%; left:50%; margin-left:-7px; border:7px solid transparent; border-top-color:#fff; }
+  .hint { text-align:center; color:var(--muted); font-size:.9rem; margin:0; }
+
+  @keyframes bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+  @keyframes glow { 0%,100% { box-shadow:0 10px 24px rgba(0,0,0,.35), 0 0 0 0 rgba(255,77,109,0), inset 0 -6px 0 rgba(0,0,0,.14); }
+                    50% { box-shadow:0 10px 24px rgba(0,0,0,.35), 0 0 34px 6px rgba(255,77,109,.55), inset 0 -6px 0 rgba(0,0,0,.14); } }
+
+  /* SECTIONS */
+  h2 { font-size:1.5rem; margin:64px 0 18px; text-align:center; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; }
+  .card h3 { margin:12px 0 6px; font-size:1.1rem; }
+  .card p { margin:0; color:var(--muted); font-size:.98rem; }
+  .num { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-weight:900;
+         background:linear-gradient(145deg, var(--accent2), #5b3fe0); }
+  .feat { display:flex; gap:12px; align-items:flex-start; }
+  .feat b { color:var(--ok); font-size:1.2rem; line-height:1.3; }
+  .feat span { color:var(--ink); }
+
+  .links { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); }
+  .links a { display:block; text-decoration:none; text-align:center; font-weight:700; padding:15px 18px;
+             background:var(--card); border:1px solid var(--line); border-radius:16px; transition:transform .15s, border-color .15s; }
+  .links a:hover { transform:translateY(-2px); border-color:var(--accent2); }
+  .contact { text-align:center; margin-top:22px; color:var(--muted); }
+  .contact a { color:var(--ink); font-weight:700; }
+
+  footer { margin-top:64px; padding-top:22px; border-top:1px solid var(--line); text-align:center; color:var(--muted); font-size:.88rem; }
+
+  @media (prefers-reduced-motion: reduce) { .p, .imp { animation:none; } }
+  @media (max-width:480px) { .hero { padding-top:32px; } .bubble { font-size:.74rem; } }
+</style>
 </head>
 <body>
-  <h1>Pablo Miguel García</h1>
-  <p>Impostor - ¿Quién miente? - Juego de grupo.</p>
-  <p><a href="https://pablomiguelgarciaa.github.io/impostor-privacy/">Política de privacidad y términos</a></p>
-  <p>Contacto: <a href="mailto:contactblomiiapps@gmail.com">contactblomiiapps@gmail.com</a></p>
+<div class="wrap">
+
+  <div class="top">
+    <span class="brand">PABLO MIGUEL GARCÍA</span>
+    <button class="lang" id="lang" type="button" aria-label="Language / Idioma">EN</button>
+  </div>
+
+  <header class="hero">
+    <span class="kicker" data-i="kicker">Juego de grupo</span>
+    <h1>IMPOSTOR</h1>
+    <p class="sub">¿Quién miente?</p>
+    <p class="tag" data-i="tag">Todos dicen la verdad... menos uno. Descubre quién es el impostor antes de que sea tarde.</p>
+
+    <div class="crowd" aria-hidden="true">
+      <div class="p" style="--h:200; --d:.0s"><i></i></div>
+      <div class="p" style="--h:265; --d:.5s"><i></i></div>
+      <div class="p imp" style="--d:.2s"><span class="bubble" data-i="bubble">Yo digo la verdad…</span><i></i></div>
+      <div class="p" style="--h:155; --d:.8s"><i></i></div>
+      <div class="p" style="--h:40;  --d:.3s"><i></i></div>
+    </div>
+    <p class="hint" data-i="hint">Uno de ellos miente. ¿Sabrías decir cuál?</p>
+  </header>
+
+  <h2 data-i="howT">Cómo se juega</h2>
+  <section class="grid">
+    <div class="card"><div class="num">1</div><h3 data-i="s1t">Reparte los roles</h3><p data-i="s1p">Todos reciben la palabra secreta, menos el impostor, que no sabe cuál es.</p></div>
+    <div class="card"><div class="num">2</div><h3 data-i="s2t">Da pistas</h3><p data-i="s2p">Por turnos, cada jugador da una pista. Ni muy obvia, ni muy rara.</p></div>
+    <div class="card"><div class="num">3</div><h3 data-i="s3t">Vota y descubre</h3><p data-i="s3p">Debatid, votad al sospechoso y comprobad si habéis dado con el impostor.</p></div>
+  </section>
+
+  <h2 data-i="whyT">Hecho para jugar con amigos</h2>
+  <section class="grid">
+    <div class="card feat"><b>✓</b><span data-i="f1">Un solo móvil, pasando el dispositivo</span></div>
+    <div class="card feat"><b>✓</b><span data-i="f2">Sin registro ni cuentas</span></div>
+    <div class="card feat"><b>✓</b><span data-i="f3">Partidas rápidas y fáciles de aprender</span></div>
+    <div class="card feat"><b>✓</b><span data-i="f4">Gratis, con anuncios</span></div>
+  </section>
+
+  <h2 data-i="legalT">Información legal y ayuda</h2>
+  <nav class="links">
+    <a href="https://pablomiguelgarciaa.github.io/impostor-privacy/#privacy" data-i="l1">Política de privacidad</a>
+    <a href="https://pablomiguelgarciaa.github.io/impostor-privacy/#terms" data-i="l2">Términos del servicio</a>
+    <a href="mailto:contactblomiiapps@gmail.com" data-i="l3">Soporte</a>
+  </nav>
+  <p class="contact"><span data-i="cont">Contacto:</span> <a href="mailto:contactblomiiapps@gmail.com">contactblomiiapps@gmail.com</a></p>
+
+  <footer>© 2026 Pablo Miguel García · Impostor - ¿Quién miente?</footer>
+</div>
+
+<script>
+(function () {
+  var T = {
+    es: {
+      kicker:"Juego de grupo", tag:"Todos dicen la verdad... menos uno. Descubre quién es el impostor antes de que sea tarde.",
+      bubble:"Yo digo la verdad…", hint:"Uno de ellos miente. ¿Sabrías decir cuál?",
+      howT:"Cómo se juega",
+      s1t:"Reparte los roles", s1p:"Todos reciben la palabra secreta, menos el impostor, que no sabe cuál es.",
+      s2t:"Da pistas", s2p:"Por turnos, cada jugador da una pista. Ni muy obvia, ni muy rara.",
+      s3t:"Vota y descubre", s3p:"Debatid, votad al sospechoso y comprobad si habéis dado con el impostor.",
+      whyT:"Hecho para jugar con amigos",
+      f1:"Un solo móvil, pasando el dispositivo", f2:"Sin registro ni cuentas",
+      f3:"Partidas rápidas y fáciles de aprender", f4:"Gratis, con anuncios",
+      legalT:"Información legal y ayuda", l1:"Política de privacidad", l2:"Términos del servicio", l3:"Soporte", cont:"Contacto:"
+    },
+    en: {
+      kicker:"Party game", tag:"Everyone tells the truth... except one. Find the impostor before it's too late.",
+      bubble:"I'm telling the truth…", hint:"One of them is lying. Can you tell who?",
+      howT:"How to play",
+      s1t:"Hand out the roles", s1p:"Everyone gets the secret word, except the impostor, who has no idea what it is.",
+      s2t:"Give clues", s2p:"Take turns giving a clue. Not too obvious, not too weird.",
+      s3t:"Vote and find out", s3p:"Debate, vote for the suspect and see if you caught the impostor.",
+      whyT:"Made for playing with friends",
+      f1:"One phone, passed around", f2:"No sign-up, no accounts",
+      f3:"Quick rounds, easy to learn", f4:"Free, with ads",
+      legalT:"Legal information and help", l1:"Privacy Policy", l2:"Terms of Service", l3:"Support", cont:"Contact:"
+    }
+  };
+  var btn = document.getElementById('lang');
+  var cur = ((navigator.language || 'es').toLowerCase().indexOf('es') === 0) ? 'es' : 'en';
+  function apply() {
+    var d = T[cur], els = document.querySelectorAll('[data-i]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = d[els[i].getAttribute('data-i')];
+    document.documentElement.lang = cur;
+    btn.textContent = (cur === 'es') ? 'EN' : 'ES';
+  }
+  btn.addEventListener('click', function () { cur = (cur === 'es') ? 'en' : 'es'; apply(); });
+  apply();
+})();
+</script>
 </body>
 </html>
